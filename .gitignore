@@ -1,0 +1,18 @@
+# ChatGPT exports (sensitive + huge)
+#/ ignore exports in repo root
+/Chatgpt-Exported-Data--*.zip
+/Chatgpt-Exported-Data--*/
+
+# If you dumped the export elsewhere in the repo, ignore all zips & big data
+*.zip
+
+# Script outputs (optional)
+messages_by_month.csv
+
+# Python/build cruft
+__pycache__/
+*.pyc
+
+# OS/IDE junk
+.DS_Store
+Thumbs.db
