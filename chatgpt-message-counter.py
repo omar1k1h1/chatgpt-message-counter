@@ -26,17 +26,21 @@ import argparse
 import csv
 from datetime import datetime
 from collections import Counter
-
+try:
+    from datetime import datetime, UTC
+except ImportError:  # Python < 3.11
+    from datetime import datetime, timezone as _tz
+    UTC = _tz.utc
 
 def parse_timestamp(ts):
-    """Parse several timestamp formats into datetime (UTC)."""
+    """Parse several timestamp formats into timezone-aware datetime (UTC)."""
     if ts is None:
         return None
     try:
         if isinstance(ts, (int, float)):
-            return datetime.utcfromtimestamp(ts)
+            return datetime.fromtimestamp(ts, UTC)
         if isinstance(ts, str) and ts.isdigit():
-            return datetime.utcfromtimestamp(int(ts))
+            return datetime.fromtimestamp(int(ts), UTC)
     except Exception:
         pass
     for fmt in ("%Y-%m-%dT%H:%M:%S.%fZ",
@@ -44,7 +48,8 @@ def parse_timestamp(ts):
                 "%Y-%m-%d %H:%M:%S",
                 "%Y-%m-%d"):
         try:
-            return datetime.strptime(ts, fmt)
+            dt = datetime.strptime(ts, fmt)
+            return dt.replace(tzinfo=UTC)  # export times are UTC
         except Exception:
             continue
     return None
